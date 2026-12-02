@@ -86,7 +86,7 @@ function renderMatchList() {
     b.innerHTML = `
       <span class="m-title">Match ${e.match.toLocaleString()}</span>
       <span class="m-score"><span class="dot" style="background:var(--green)"></span>${fmtScore(e.green)} – ${fmtScore(e.pink)}<span class="dot" style="background:var(--pink);margin:0 0 0 4px"></span></span>
-      <span class="m-sub muted">${win} · ${e.tags ?? "?"} tags from ${e.shots ?? "?"} shots · trained on ${(e.trained_matches ?? 0).toLocaleString()} matches</span>`;
+      <span class="m-sub muted">${win} · ${e.tags ?? "?"} tags from ${e.shots ?? "?"} shots · trained on ${(e.trained_matches ?? 0).toLocaleString()} matches${e.keypoints ? " · keypoints" : ""}</span>`;
     b.addEventListener("click", () => { closeMatchPicker(); openMatch(e); });
     list.appendChild(b);
   }
@@ -146,7 +146,7 @@ async function openMatch(entry) {
     $("#match-label").textContent = `Match ${r.match.toLocaleString()}`;
     const fs = r.finalScores;
     const result = fs.winner === "draw" ? "Draw" : `${fs.winner[0].toUpperCase() + fs.winner.slice(1)} won ${fmtScore(fs[fs.winner])}–${fmtScore(fs[fs.winner === "green" ? "pink" : "green"])}`;
-    $("#match-meta").textContent = `${result} · trained on ${r.trainedMatches.toLocaleString()} matches`;
+    $("#match-meta").textContent = `${result} · trained on ${r.trainedMatches.toLocaleString()} matches${r.kp ? " · keypoints only (full replay pruned)" : ""}`;
     history.replaceState(null, "", `#match=${r.match}`);
     renderRadioChart();
     seek(0);
