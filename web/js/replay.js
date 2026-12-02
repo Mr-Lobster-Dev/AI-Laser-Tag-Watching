@@ -1,5 +1,7 @@
 // Loading and decoding replay files (see docs/REPLAY_FORMAT.md).
 
+import { keypointsReplay } from "./keypoints.js";
+
 export const N = 8;
 
 export async function loadIndex() {
@@ -48,6 +50,15 @@ const cache = new Map();
 
 export async function loadReplay(file, onProgress) {
   if (cache.has(file)) return cache.get(file);
+  if (file.startsWith("kp:")) {
+    // Full replay pruned: rebuild from keypoints (positions 2x per second, every shot and tag).
+    const replay = decode(await keypointsReplay(file, onProgress));
+    replay.kp = true;
+    onProgress?.(1);
+    cache.set(file, replay);
+    if (cache.size > 3) cache.delete(cache.keys().next().value);
+    return replay;
+  }
   const bytes = await fetchBytes(`replays/${file}`, (p) => onProgress?.(p * 0.7));
   onProgress?.(0.75);
   const raw = JSON.parse(await gunzipToText(bytes));
